@@ -1,0 +1,73 @@
+%% Simple Air-Standard Brayton Cycle Model (F16 vs F35)
+% States: 1->2 isentropic compression, 2->3 const-P heat addition,
+%         3->4 isentropic expansion, 4->1 const-P heat rejection
+
+clear; clc; close all;
+
+%% --- Select engine ---
+engine = 'F16';   % change to 'F16' or 'F35'
+
+% Gas properties (air, cold-air standard assumption)
+gamma = 1.4;        % specific heat ratio
+cp    = 1005;       % J/(kg*K), specific heat at const pressure
+R     = cp*(gamma-1)/gamma;
+
+% Ambient (state 1) conditions - typical cruise/sea-level static inlet
+T1 = 800;           % K
+P1 = 60000;        % Pa
+
+%% --- Engine-specific parameters (illustrative, not classified data) ---
+switch engine
+    case 'F16'   % representative of F100/F110-class engine
+        rp = 28;        % overall pressure ratio
+        T3 = 860;      % K, turbine inlet (combustor exit) temperature
+    case 'F35'   % representative of F135-class engine
+        rp = 28;        
+        T3 = 1500;      % K, higher turbine inlet temp (higher tech)
+    otherwise
+        error('Unknown engine selection.');
+end
+
+%% --- Cycle state calculations ---
+% Compressor (1->2), isentropic
+T2 = T1 * rp^((gamma-1)/gamma);
+P2 = P1 * rp;
+
+% Combustor (2->3), constant pressure
+P3 = P2;
+% T3 given above
+
+% Turbine (3->4), isentropic, expand back to P1
+P4 = P1;
+T4 = T3 / rp^((gamma-1)/gamma);
+
+%% --- Energy/performance calculations ---
+q_in   = cp*(T3 - T2);     % heat added, J/kg
+q_out  = cp*(T4 - T1);     % heat rejected, J/kg
+w_net  = q_in - q_out;     % net specific work, J/kg
+eta_th = 1 - 1/rp^((gamma-1)/gamma); % ideal Brayton efficiency
+
+fprintf('--- %s Engine Brayton Cycle Results ---\n', engine);
+fprintf('T1=%.1f K  P1=%.0f Pa\n', T1, P1);
+fprintf('T2=%.1f K  P2=%.0f Pa\n', T2, P2);
+fprintf('T3=%.1f K  P3=%.0f Pa\n', T3, P3);
+fprintf('T4=%.1f K  P4=%.0f Pa\n', T4, P4);
+fprintf('Net specific work = %.1f kJ/kg\n', w_net/1000);
+fprintf('Thermal efficiency = %.2f%%\n', eta_th*100);
+
+%% --- Build T-s diagram ---
+% Entropy referenced to state 1 (s1 = 0)
+T = [T1 T2 T3 T4 T1];
+P = [P1 P2 P3 P4 P1];
+s = cp*log(T./T1) - R*log(P./P1);
+
+figure;
+plot(s, T, '-o', 'LineWidth', 2, 'MarkerFaceColor','r');
+grid on;
+xlabel('Specific Entropy, s (J/kg\cdotK)');
+ylabel('Temperature, T (K)');
+title(sprintf('Ideal Brayton Cycle - %s Engine (T-s Diagram)', engine));
+text(s(1), T(1), '  1', 'FontWeight','bold');
+text(s(2), T(2), '  2', 'FontWeight','bold');
+text(s(3), T(3), '  3', 'FontWeight','bold');
+text(s(4), T(4), '  4', 'FontWeight','bold');
