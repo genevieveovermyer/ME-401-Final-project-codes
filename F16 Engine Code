@@ -1,0 +1,170 @@
+%% F-16 Fighter Jet Engine - Simplified 3D Model
+% Conceptual turbofan engine visualization
+% Includes intake, compressor, combustor, turbine, and exhaust
+
+clear; clc; close all;
+
+figure('Color',[0.08 0.08 0.10], ...
+    'Name','F-16 Turbofan Engine Model');
+
+hold on;
+axis equal;
+grid on;
+view(35,25);
+
+xlabel('Engine Length (m)');
+ylabel('Engine Width (m)');
+zlabel('Engine Height (m)');
+
+title('F-16 Fighter Jet Engine - 3D Model',...
+    'Color','w','FontSize',14);
+
+set(gca,'Color',[0.08 0.08 0.10],...
+    'XColor','w','YColor','w','ZColor','w');
+
+%% Engine dimensions (illustrative units)
+
+engineLength = 4.6;
+engineRadius = 0.6;
+
+theta = linspace(0,2*pi,80);
+x = linspace(0,engineLength,100);
+
+[TH,X] = meshgrid(theta,x);
+
+%% Outer engine casing
+
+R = engineRadius*ones(size(X));
+
+Y = R.*cos(TH);
+Z = R.*sin(TH);
+
+surf(X,Y,Z,...
+    'FaceColor',[0.55 0.58 0.62],...
+    'FaceAlpha',0.12,...
+    'EdgeColor','none');
+
+%% Function to create cylindrical engine sections
+
+makeSection(0.3,2.0,0.95,[0.2 0.5 0.9]); % Compressor
+makeSection(2.2,3.3,0.85,[0.9 0.3 0.1]); % Combustor
+makeSection(3.5,5.0,0.85,[0.9 0.7 0.2]); % Turbine
+makeSection(5.2,8.5,0.75,[0.7 0.7 0.7]); % Exhaust
+
+%% Compressor blades
+
+for xPos = 0.5:0.3:1.9
+
+    for k = 1:12
+
+        angle = 2*pi*k/12;
+
+        r1 = 0.25;
+        r2 = 0.9;
+
+        plot3([xPos xPos+0.12],...
+            [r1*cos(angle) r2*cos(angle+0.25)],...
+            [r1*sin(angle) r2*sin(angle+0.25)],...
+            'Color',[0.2 0.7 1],...
+            'LineWidth',2);
+
+    end
+end
+
+%% Combustion chamber
+
+[Xc,Yc,Zc] = cylinder([0.65 0.85],50);
+
+Zc = Zc*1.0 + 2.2;
+Xc = Xc + 0;
+
+surf(Zc,Yc,Zc*0+Xc,...
+    'FaceColor',[1 0.25 0.05],...
+    'FaceAlpha',0.25,...
+    'EdgeColor','none');
+
+%% Turbine blades
+
+for xPos = 3.6:0.4:4.9
+
+    for k = 1:10
+
+        angle = 2*pi*k/10;
+
+        plot3([xPos xPos+0.15],...
+            [0.3*cos(angle) 0.85*cos(angle+0.3)],...
+            [0.3*sin(angle) 0.85*sin(angle+0.3)],...
+            'Color',[1 0.8 0.2],...
+            'LineWidth',2);
+
+    end
+end
+
+%% Exhaust nozzle
+
+xNozzle = linspace(5.2,8.8,50);
+rNozzle = linspace(0.85,0.55,50);
+
+[THn,Xn] = meshgrid(theta,xNozzle);
+Rn = interp1(xNozzle,rNozzle,Xn);
+
+Yn = Rn.*cos(THn);
+Zn = Rn.*sin(THn);
+
+surf(Xn,Yn,Zn,...
+    'FaceColor',[0.7 0.75 0.8],...
+    'FaceAlpha',0.35,...
+    'EdgeColor','none');
+
+%% Central shaft
+
+shaftX = linspace(0,7.8,100);
+
+plot3(shaftX,...
+    zeros(size(shaftX)),...
+    zeros(size(shaftX)),...
+    'Color',[0.9 0.9 0.9],...
+    'LineWidth',5);
+
+%% Component labels
+
+text(0.8,1.1,1.2,'COMPRESSOR',...
+    'Color','w','FontSize',9);
+
+text(2.5,1.1,1.2,'COMBUSTOR',...
+    'Color','w','FontSize',9);
+
+text(3.8,1.1,1.2,'TURBINE',...
+    'Color','w','FontSize',9);
+
+text(6.4,1.1,1.2,'EXHAUST',...
+    'Color','w','FontSize',9);
+
+%% Final visualization
+
+camlight('headlight');
+lighting gouraud;
+material dull;
+
+rotate3d on;
+
+hold off;
+
+%% Local function
+
+function makeSection(x1,x2,r,color)
+
+    theta = linspace(0,2*pi,50);
+    x = linspace(x1,x2,30);
+
+    [TH,X] = meshgrid(theta,x);
+
+    Y = r*cos(TH);
+    Z = r*sin(TH);
+
+    surf(X,Y,Z,...
+        'FaceColor',color,...
+        'FaceAlpha',0.3,...
+        'EdgeColor','none');
+
+end
